@@ -7,7 +7,6 @@ from tensorflow.keras.models import load_model
 
 app = Flask(__name__)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LABELS_PATH = os.path.join(BASE_DIR, "tf_labels.json")
