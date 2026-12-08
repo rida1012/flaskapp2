@@ -9,8 +9,15 @@ app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-MODEL_PATH = os.path.join(BASE_DIR, "plantbind_assignment_model.keras")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LABELS_PATH = os.path.join(BASE_DIR, "tf_labels.json")
+
+# Inspect files on Render and match .keras even if there is a trailing space
+print("Files in BASE_DIR:", [(f, os.path.getsize(os.path.join(BASE_DIR, f))) for f in os.listdir(BASE_DIR) if os.path.isfile(os.path.join(BASE_DIR, f))])
+MODEL_PATH = next(
+    (os.path.join(BASE_DIR, f) for f in os.listdir(BASE_DIR) if f.strip().endswith(".keras")),
+    os.path.join(BASE_DIR, "plantbind_assignment_model.keras")
+)
 
 # Load trained model
 model = load_model(MODEL_PATH)
