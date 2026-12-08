@@ -8,9 +8,24 @@ from tensorflow.keras.models import load_model
 app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Find the model file automatically (handles .keras, .keras.zip, or subfolders)
+MODEL_PATH = None
+for root, dirs, files in os.walk(BASE_DIR):
+    for fname in files:
+        if fname in ("plantbind_assignment_model.keras", "plantbind_assignment_model.keras.zip"):
+            MODEL_PATH = os.path.join(root, fname)
+            break
+    if MODEL_PATH:
+        break
 
-MODEL_PATH = os.path.join(BASE_DIR, "plantbind_assignment_model.keras")
-LABELS_PATH = os.path.join(BASE_DIR, "tf_labels.json")
+if MODEL_PATH is None:
+    raise FileNotFoundError(f"Model not found anywhere inside {BASE_DIR}. Files present: {os.listdir(BASE_DIR)}")
+
+# If GitHub uploaded it with a trailing .zip, copy/rename to .keras for Keras 3
+if MODEL_PATH.endswith(".zip"):
+    clean_path = MODEL_PATH[:-4]
+    os.rename(MODEL_PATH, clean_path)
+    MODEL_PATH = clean_path
 
 # Load trained model
 model = load_model(MODEL_PATH)
