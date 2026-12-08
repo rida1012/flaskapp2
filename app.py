@@ -9,8 +9,20 @@ app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-MODEL_PATH = os.path.join(BASE_DIR, "plantbind_assignment_model.keras")
-LABELS_PATH = os.path.join(BASE_DIR, "tf_labels.json")
+import zipfile
+
+MODEL_DIR = os.path.join(BASE_DIR, "plantbind_assignment_model.keras")
+MODEL_PATH = os.path.join(BASE_DIR, "compiled_model.keras")
+
+# If GitHub has plantbind_assignment_model.keras as a folder, zip it into a valid .keras file
+if os.path.isdir(MODEL_DIR):
+    with zipfile.ZipFile(MODEL_PATH, "w", zipfile.ZIP_DEFLATED) as zf:
+        for fname in os.listdir(MODEL_DIR):
+            fpath = os.path.join(MODEL_DIR, fname)
+            if os.path.isfile(fpath):
+                zf.write(fpath, arcname=fname)
+else:
+    MODEL_PATH = MODEL_DIR
 
 # Load trained model
 model = load_model(MODEL_PATH)
